@@ -1,5 +1,8 @@
 //requirements: port scanning, exploitation, shell handling, and hash cracking
-//cpanic-ng is a wrapper for common tools, packaging tools in one portable binary program
+//cpanic-ng is a wrapper for common tools, compiling common tools in one portable binary program
+//ideally, it is to be uploaded to a compromised computer and used for pivoting and lateral movement, removing the need to move additional programs like nmap and decipher
+
+//todo: remove to_string function, str() is a builtin that does exactly that
 
 home = get_shell.host_computer
 
@@ -136,7 +139,7 @@ nmap = function(args)
 		service_info = service_info.split(" ")
 		service_info = service_info[0]
 
-		
+		//not used for now, debating whether or not to add a flag for it
 		lan_ips = port.get_lan_ip
 
 		if(port.is_closed and not islanip) then
@@ -144,7 +147,7 @@ nmap = function(args)
 		end if
 		
 		if servicever == true then 
-			info = info + "\n" + port.port_number + " " + service_info + " " + port_status + " " + lan_ips
+			info = info + "\n" + port.port_number + " " + service_info + " " + port_status
 			else
 			info = info + "\n" + port.port_number + " " + port_status + " " + service_info
 		end if
@@ -180,8 +183,16 @@ if has_permission(rootdir, "w") == 1 then
 end if
 
 while true
-	rawinput = user_input(active_user + "@" + home.get_name + ":" + path + permissionSymbol + " ")
+	//todo, if home dir is in the path replace it with a tilde, if path is higher than home dir print the current dir and no tilde
+	if current_path == home_dir then 
+		wd = "~"
+	else
+		wd = current_path
+	end if
+	//add colors later, maybe a config file
+	rawinput = user_input(active_user + "@" + home.get_name + ":" + wd + permissionSymbol + " ")
 	args = rawinput.split(" ") //still includes the command until line 56, so the variable name can be a little confusing
 	cmd = args.pull //the first word in the CLI is stripped and saved as the commant
 	commandHandler(cmd, args)
+	
 end while
