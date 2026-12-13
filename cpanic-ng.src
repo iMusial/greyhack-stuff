@@ -1,0 +1,63 @@
+//requirements: port scanning, exploitation, shell handling, and hash cracking
+//cpanic-ng is a wrapper for common tools, packaging tools in one portable binary program
+
+home = get_shell.host_computer
+
+//define functions
+//loading config file and libs, if no config file then create one
+init = function()
+
+        crypto = include_lib(current_path+"crypto.so")
+        if not crypto then crypto = include_lib("/lib/crypto.so")
+        if not crypto then print("[!] dependency crypto.so not found")
+
+        meta = include_lib(current_path+"metaxploit.so")
+        if not meta then meta = include_lib("/lib/metaxploit.so")
+        if not meta then print("[!] dependency metaxploit.so not found in current directory or /lib")
+
+end function
+
+help = function()
+
+end function
+
+
+commandHandler = function(cmd, args)
+	//todo: list commands in /bin and use launch rather than scripting every single one
+	print("debug: entered command is " + cmd)
+	print("debug: args are " + args)
+	if cmd == "nmap" then nmap(args)	
+	
+end function
+
+ip = null
+
+nmap = function(args)
+
+	for arg in args
+		if arg is_valid_ip then ip = arg
+
+if not is_valid_ip(ip) and if typeof(ip) == "string" then print("Failed to resolve " + ip + ".")
+
+end function
+//loading config
+init()
+
+//the CLI
+//getting permissions to determine the symbol to be used in the CLI
+permissionSymbol = null
+
+rootdir = File(home, "/root")
+if has_permission(rootdir, "w") == 1 then 
+	permissionSymbol = "#"
+	else
+	permissionSymbol = "$"
+end if
+
+while true
+	rawinput = user_input(active_user + "@" + home.get_name + ":" + path + permissionSymbol + " ")
+	args = rawinput.split(" ") //still includes the command until line 56, so the variable name can be a little confusing
+	print("debug: CLI args is " + args)
+	cmd = args.pull //the first word in the CLI is stripped and saved as the commant
+	commandHandler(cmd, args)
+end while
