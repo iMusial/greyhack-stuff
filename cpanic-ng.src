@@ -19,8 +19,8 @@ randomint = function(limit)
 	return num
 	
 end function
-//cast to a string
 
+//cast to string function
 to_string = function(var)
 return var +""
 	
@@ -38,11 +38,12 @@ init = function()
 
 end function
 
+//help function (empty)
 help = function()
 
 end function
 
-
+//command handler function
 commandHandler = function(cmd, args)
 	//todo: list commands in /bin and use launch rather than scripting every single one, execpt nmap, that one will be scripted in
 	//print("debug: entered command is " + cmd)
@@ -52,6 +53,7 @@ commandHandler = function(cmd, args)
 	
 end function
 
+//nmap function
 nmap = function(args)
 	print("Starting Nmap 1.1 ( https://nmap.org ) at " + current_date + " GHST")
 	//todo: grab a list of IPs to scan and place into a list
@@ -191,8 +193,8 @@ while true
 	end if
 	//add colors later, maybe a config file
 	rawinput = user_input(active_user + "@" + home.get_name + ":" + wd + permissionSymbol + " ")
-	args = rawinput.split(" ") //still includes the command until line 56, so the variable name can be a little confusing
-	cmd = args.pull //the first word in the CLI is stripped and saved as the commant
+	args = rawinput.split(" ") //still includes the command
+	cmd = args.pull //the first word in the CLI should be stripped (not done yet) and saved as cmd
 	commandHandler(cmd, args)
 	
 end while
