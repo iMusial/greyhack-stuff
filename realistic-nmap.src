@@ -1,0 +1,135 @@
+args = params
+
+//define functions
+//random number function
+randomint = function(limit)
+
+	nums = range(0,limit)
+	nums.shuffle
+	num = nums.pull
+	num = num+""
+	
+	return num
+  
+end function
+
+//cast to a string function
+to_string = function(var)
+return var +""
+	
+end function
+
+//main
+print("Starting Nmap 1.1 ( https://nmap.org ) at " + current_date + " GHST") //Grey Hack Standard Time
+	//todo: grab a list of IPs to scan and place into a list
+	//add flag checking
+	//if it's a flag like -p then grab the index of -p from args and use the index just after it
+	
+	
+	//check for --help flag, ishelp=true to print help
+	ishelp = false
+	if args.len == 0 or args[0] == " " then
+		ishelp = true
+	else
+		for arg in args
+			if arg == "--help" or arg == "-h" then ishelp = true	
+		end for
+	end if
+
+	if ishelp == true then
+		return print("todo: nmap help page")
+	end if
+
+	//check each item in args, if it's an IP assign it to the IP variable. If it's not valid ip and nslookup fails, say failed to resolve. 
+
+	for arg in args
+		arg = arg.trim //why not
+		
+		if is_valid_ip(arg) == 1 then
+			ip = arg
+		else
+		
+			if is_valid_ip(nslookup(arg)) == 1 then
+				ip = nslookup(arg)
+				domain = arg
+			else
+			
+				if is_valid_ip(nslookup(arg)) == 0 then
+					print("Failed to resolve '" + arg + "'.")
+					print("WARNING: No targets were specified, so 0 hosts scanned.")
+					return print("Nmap done: 0 IP addresses (0 hosts up) scanned in ." + randomint(100) + " seconds")	
+					
+					
+				end if
+			end if
+		end if
+	end for
+
+
+	if not get_shell.host_computer.is_network_active then
+		print("Failed to resolve '" + arg + "'.")
+		print("WARNING: No targets were specified, so 0 hosts scanned.")
+		return print("Nmap done: 0 IP addresses (0 hosts up) scanned in ." + randomint(100) + " seconds")
+	end if
+				
+	
+	if ip == "127.0.0.1" or is_lan_ip(ip) == true then 
+		ip = get_shell.host_computer.local_ip
+		islanip = true
+		else
+		islanip = false
+	end if
+
+	// initialize vars needed for port scanning
+
+	router = get_router(ip)
+	ports = null
+	service_info = null
+   	lan_ips = null
+   	port_status = "open"
+	info = "PORT STATE SERVICE"
+	servicever = false // CHANGE THIS, THIS IS FOR THE -sV FLAG THAT WILL BE ADDED
+	
+	//ping probe
+	if ping(get_shell, ip) then
+		pingable = true
+	else
+		print("Note: Host seems down. If it is really up, but blocking our ping probes, try -Pn")
+		return print("Nmap done: 1 IP address (0 hosts up) scanned in 0." + randomInt(2) + "seconds")
+	end if
+	
+	//begin port scanning
+	ports = router.used_ports
+	for port in ports
+		//this returns a service name and version number. For realism, version will be ommitted unless specified with -sV.
+		service_info = router.port_info(port) + ""
+		service_info = service_info.split(" ")
+		service_info = service_info[0]
+
+		//not used for now, debating whether or not to add a flag for it
+		lan_ips = port.get_lan_ip
+
+		if(port.is_closed and not islanip) then
+			port_status = "closed"
+		end if
+		
+		if servicever == true then 
+			info = info + "\n" + port.port_number + " " + service_info + " " + port_status
+			else
+			info = info + "\n" + port.port_number + " " + port_status + " " + service_info
+		end if
+	end for
+
+	if domain then
+		print("Nmap scan report for " + domain + " (" + ip +")")
+		print("Host is up (0." + randomint(100000) + " latency).")
+		print("Not shown: " + to_string((1000 - ports.len)) + " closed tcp ports (conn-refused)")
+		print(format_columns(info) + "\n")
+		return print("Nmap done: 1 IP address (1 host up) scanned in 0." + randomint(99) + " seconds")
+	else
+		print("Nmap scan report for " + ip)
+		print("Host is up (0." + randomint(100000) + " latency).")
+		print("Not shown: " + to_string((1000 - ports.len)) + " closed tcp ports (conn-refused)")
+		print(format_columns(info) + "\n")
+		return print("Nmap done: 1 IP address (1 host up) scanned in 0." + randomint(99) + " seconds")
+	end if
