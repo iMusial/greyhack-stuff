@@ -16,6 +16,12 @@ randomint = function(limit)
 	return num
 	
 end function
+//cast to a string
+
+to_string = function(var)
+return var +""
+	
+end function
 //loading config file and libs, if no config file then create one
 init = function()
 
@@ -116,10 +122,10 @@ nmap = function(args)
 	
 	//ping probe
 	if ping(get_shell, ip) then
-		print("Host is up (0." + randomint(100000) + " latency).")
+		pingable = true
 	else
 		print("Note: Host seems down. If it is really up, but blocking our ping probes, try -Pn")
-		print("Nmap done: 1 IP address (0 hosts up) scanned in 0." + randomInt(2) + "seconds")
+		return print("Nmap done: 1 IP address (0 hosts up) scanned in 0." + randomInt(2) + "seconds")
 	end if
 	
 	//begin port scanning
@@ -142,9 +148,13 @@ nmap = function(args)
 
 	if domain then
 		print("Nmap scan report for " + domain + " (" + ip +")")
+		print("Host is up (0." + randomint(100000) + " latency).")
+		print("Not shown: " + to_string((1000 - ports.len)) + " closed tcp ports (conn-refused)")
 		print(format_columns(info) + "\n")
 	else
 		print("Nmap scan report for " + ip)
+		print("Host is up (0." + randomint(100000) + " latency).")
+		print("Not shown: " + to_string((1000 - ports.len)) + " closed tcp ports (conn-refused)")
 		print(format_columns(info) + "\n")
 	end if
 
