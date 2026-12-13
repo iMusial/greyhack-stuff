@@ -117,7 +117,7 @@ nmap = function(args)
 	service_info = null
    	lan_ips = null
    	port_status = "open"
-	info = "PORT STATE SERVICE LAN"
+	info = "PORT STATE SERVICE"
 	servicever = false // CHANGE THIS, THIS IS FOR THE -sV FLAG THAT WILL BE ADDED
 	
 	//ping probe
@@ -131,8 +131,12 @@ nmap = function(args)
 	//begin port scanning
 	ports = router.used_ports
 	for port in ports
-  		info = router.port_info(port)
-		service_info = router.port_info(port)
+		//this returns a service name and version number. For realism, version will be ommitted unless specified with -sV.
+		service_info = router.port_info(port) + ""
+		service_info = service_info.split(" ")
+		service_info = service_info[0]
+
+		
 		lan_ips = port.get_lan_ip
 
 		if(port.is_closed and not islanip) then
@@ -142,7 +146,7 @@ nmap = function(args)
 		if servicever == true then 
 			info = info + "\n" + port.port_number + " " + service_info + " " + port_status + " " + lan_ips
 			else
-			info = info + "\n" + port.port_number + " " + port_status + " " + lan_ips
+			info = info + "\n" + port.port_number + " " + port_status + " " + service_info
 		end if
 	end for
 
@@ -151,11 +155,13 @@ nmap = function(args)
 		print("Host is up (0." + randomint(100000) + " latency).")
 		print("Not shown: " + to_string((1000 - ports.len)) + " closed tcp ports (conn-refused)")
 		print(format_columns(info) + "\n")
+		return print("Nmap done: 1 IP address (1 host up) scanned in 0." + randomint(99) + " seconds")
 	else
 		print("Nmap scan report for " + ip)
 		print("Host is up (0." + randomint(100000) + " latency).")
 		print("Not shown: " + to_string((1000 - ports.len)) + " closed tcp ports (conn-refused)")
 		print(format_columns(info) + "\n")
+		return print("Nmap done: 1 IP address (1 host up) scanned in 0." + randomint(99) + " seconds")
 	end if
 
 end function
