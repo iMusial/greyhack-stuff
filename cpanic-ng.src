@@ -24,20 +24,31 @@ end function
 
 commandHandler = function(cmd, args)
 	//todo: list commands in /bin and use launch rather than scripting every single one
-	print("debug: entered command is " + cmd)
-	print("debug: args are " + args)
+	//print("debug: entered command is " + cmd)
+	//print("debug: args are " + args)
+	
 	if cmd == "nmap" then nmap(args)	
 	
 end function
 
+nmap = function(args)
 ip = null
 
-nmap = function(args)
-
 	for arg in args
-		if arg is_valid_ip then ip = arg
+		print("debug: testing if " + arg + " is valid ip")
+		if is_valid_ip(arg) == 1 then ip = arg
+		print(ip)
+	end for
 
-if not is_valid_ip(ip) and if typeof(ip) == "string" then print("Failed to resolve " + ip + ".")
+
+if is_valid_ip(ip) == 0 and typeof(ip) == "int" then
+	print("Failed to resolve " + ip + ".")
+	print("WARNING: No targets were specified, so 0 hosts scanned.")
+	nums = range(0,100)
+	nums.shuffle
+	num = nums.pull
+	print("Nmap done: 0 IP addresses (0 hosts up) scanned in" + num + "seconds")
+end if
 
 end function
 //loading config
@@ -57,7 +68,6 @@ end if
 while true
 	rawinput = user_input(active_user + "@" + home.get_name + ":" + path + permissionSymbol + " ")
 	args = rawinput.split(" ") //still includes the command until line 56, so the variable name can be a little confusing
-	print("debug: CLI args is " + args)
 	cmd = args.pull //the first word in the CLI is stripped and saved as the commant
 	commandHandler(cmd, args)
 end while
