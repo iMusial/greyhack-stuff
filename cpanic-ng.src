@@ -189,23 +189,17 @@ nmap = function(args)
 	timePieces.remove(2)
 	timePieces.push(yearAndTime[0])
 	timePieces.push(yearAndTime[1])
-	print(timePieces)
 	
 	months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 	i = 0
 	
 	for month in months
 		i = i + 1
-		print(str(i))
-		print(month)
-		print(timePieces[1])
 		if timePieces[1] == month then
-			print("AFHIAUSH")
 			timePieces.remove(1)
 			timePieces.push(str(i))
 		end if
 	end for
-	print(timePieces)
 
 	print("Starting Nmap 1.1 ( https://nmap.org ) at " + timePieces[1] + "-" + timePieces[3] + "-" + timePieces[0] + " " + timePieces[2] + " GHST")
 	
@@ -311,13 +305,13 @@ nmap = function(args)
 
 	if domain then
 		print("Nmap scan report for " + domain + " (" + ip +")")
-		print("Host is up (0." + randomint(100000) + " latency).")
+		print("Host is up (0.0000" + randomint(99) + " latency).")
 		print("Not shown: " + to_string((1000 - ports.len)) + " closed tcp ports (conn-refused)")
 		print(format_columns(info) + "\n")
 		return print("Nmap done: 1 IP address (1 host up) scanned in 0." + randomint(99) + " seconds")
 	else
 		print("Nmap scan report for " + ip)
-		print("Host is up (0." + randomint(100000) + " latency).")
+		print("Host is up (0.0000" + randomint(99) + " latency).")
 		print("Not shown: " + to_string((1000 - ports.len)) + " closed tcp ports (conn-refused)")
 		print(format_columns(info) + "\n")
 		return print("Nmap done: 1 IP address (1 host up) scanned in 0." + randomint(99) + " seconds")
