@@ -181,8 +181,34 @@ xdgopen = function(args)
 end function
 
 //nmap function
-nmap = function(args)
-	print("Starting Nmap 1.1 ( https://nmap.org ) at " + current_date + " GHST")
+nmap = function(args)	
+	//as long as current_date retuns the same thing, this hard coded mess is fine...
+	timePieces = current_date.split("/")
+	yearAndTime = split(timePieces[2], " ")
+	yearAndTime.remove(1)
+	timePieces.remove(2)
+	timePieces.push(yearAndTime[0])
+	timePieces.push(yearAndTime[1])
+	print(timePieces)
+	
+	months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+	i = 0
+	
+	for month in months
+		i = i + 1
+		print(str(i))
+		print(month)
+		print(timePieces[1])
+		if timePieces[1] == month then
+			print("AFHIAUSH")
+			timePieces.remove(1)
+			timePieces.push(str(i))
+		end if
+	end for
+	print(timePieces)
+
+	print("Starting Nmap 1.1 ( https://nmap.org ) at " + timePieces[1] + "-" + timePieces[3] + "-" + timePieces[0] + " " + timePieces[2] + " GHST")
+	
 	//todo: grab a list of IPs to scan and place into a list
 	//add flag checking
 	//if it's a flag like -p then grab the index of -p from args and use the index just after it
@@ -209,6 +235,7 @@ nmap = function(args)
 		
 		if is_valid_ip(arg) == 1 then
 			ip = arg
+			domain = null
 		else
 		
 			if is_valid_ip(nslookup(arg)) == 1 then
