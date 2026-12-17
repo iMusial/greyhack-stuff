@@ -119,11 +119,13 @@ commandHandler = function(cmd, args)
 	//print("debug: args are " + args)
 	
 	//start by matching built in commands before comparing to commands in /bin
+	//this could be a list and iterated through
 	if cmd == "nmap" then return nmap(args)	
 	if cmd == "clear" then return clear_screen
 	if cmd == "exit" then return exit
 	if cmd == "decipher" or cmd == "hashcat" then return hashcat(args)
 	if cmd == "xdg-open" then return xdgopen(args)
+	if cmd == "msfconsole" then return msfconsole(args)
 	
 	//normalize args into one space separated string before being matched to binaries
 	normalizedArgs = null
@@ -178,6 +180,38 @@ xdgopen = function(args)
 		end if
 	end for
 
+end function
+
+//metasploit function
+msfconsole = function(args)
+	//crude crude metasploit clone, has an aux and exploit for each service and object
+	//expected flow:
+	//search 
+	
+	//todo: function for each nested command like "set" or "show"
+	
+	set = function(args)
+		print("nested function")
+		RHOST = null
+		RPORT = null
+	end function
+	//maybe a -v version flag
+	
+	//tips, as a list then shuffled and read the first one
+	while true
+		rawinput = user_input("<u>msf</u> > ", 0,0,1)
+		args = rawinput.split(" ") //still includes the command
+		cmd = args.pull //the first word in the CLI should be stripped (not done yet) and saved as cmd
+		if rawinput == "set" then 
+			set(args)
+		else
+			print("[*] exec: " + cmd + char(10))
+			commandHandler(cmd, args)
+		end if
+	end while
+
+	
+	
 end function
 
 //nmap function
