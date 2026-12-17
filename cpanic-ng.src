@@ -69,6 +69,32 @@ init = function()
 		end if			
 	end if
 		
+	//pull colors from config file and set them
+	//probably going to be the most spaghetti bit of this script until i figure out how to use maps effectively here
+	
+	
+	configs = configFile.get_content.split(char(10)) //will make pairs like variable=value
+	configsMap = {}
+	var = null
+	value = null
+	globals.userColor = null
+	globals.hostnameColor = null
+	globals.errorColor = null
+	
+	//for every instance of "variable=value" in the list
+	for config in configs
+		//split variable=value using the equals sign, creating a mini list of [variable,value]
+		varAndValue = config.split("=")
+		var = varAndValue[0].trim
+		value = varAndValue[1].trim
+		print(var)
+		print(value)
+		//dear god
+		if var == "userColor" then globals.userColor = value
+		if var == "hostnameColor" then globals.hostnameColor = value
+		if var == "errorColor" then globals.errorColor = value
+	end for
+		
 end function
 
 //help function (empty)
@@ -225,8 +251,8 @@ while true
 	else
 		wd = current_path
 	end if
-	//add colors later, maybe a config file
-	rawinput = user_input(active_user + "@" + home.get_name + ":" + wd + permissionSymbol + " ")
+
+	rawinput = user_input("<color=#" + globals.userColor + ">" + active_user + "</color>@<color=#" + globals.hostnameColor + ">" + home.get_name + "</color>:" + wd + permissionSymbol + " ")
 	args = rawinput.split(" ") //still includes the command
 	cmd = args.pull //the first word in the CLI should be stripped (not done yet) and saved as cmd
 	if cmd == "clear" then clear_screen
