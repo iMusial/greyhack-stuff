@@ -285,25 +285,68 @@ hashcat = function(args)
 	
 	//if the arg *IS* 32 characters, and file object isn't returned, treat it as a raw hash and crack it
 	if charLength == 32 and hashFromFile == null then
+		//decorative stuff to mimic hashcat
+		clear_screen
+		print("Watchdog: Temperature abort trigger set to 90c")
+		print(char(10) + "Host memory allocated for this attack: " + "<probably enough> MB" + " <MAX RAM> MB free") 
+		print(char(10) + "Session..........: hashcat")
+		print("Status...........: Running")
+		print("Hash.Mode........: 0 (MD5)")
+		print("Hash.Target......: " + hash)
+		print("Time.Started.....: " + current_date)
+		print("Kernel.Feature...: Pure Kernel (password length 0-256 bytes" + char(10))
+		
 		plainText = crypto.decipher(hash)
-		print(plainText)
+		clear_screen 
+		print("Watchdog: Temperature abort trigger set to 90c")
+		
+		print(char(10) + "Host memory allocated for this attack: " + "<probably enough> MB" + " <MAX RAM> MB free") 
+		
+		print(char(10) + hash + ":" + plainText + char(10))
+		
+		print("Session..........: hashcat")
+		print("Status...........: Cracked")
+		print("Hash.Mode........: 0 (MD5)")
+		print("Hash.Target......: " + hash)
+		print("Time.Started.....: " + current_date)
+		print("Kernel.Feature...: Pure Kernel (password length 0-256 bytes")
+		print(char(10) + "Started: " + current_date)
+		print("Stopped: " + current_date)
+		
 	end if
 	
 	//if the arg is not 32 characters and a file object is returned get the contents, check the length, then crack it
 	if charLength != 32 and hashFromFile != null then
 		if hashFromFile.len == 32 then
-			plainText = crypto.decipher(hashFromFile)
-			print(plainText)
+			//decorative stuff to mimic hashcat
+			clear_screen
+		print("Watchdog: Temperature abort trigger set to 90c")
+		print(char(10) + "Host memory allocated for this attack: " + "<probably enough> MB" + " <MAX RAM> MB free") 
+		print(char(10) + "Session..........: hashcat")
+		print("Status...........: Running")
+		print("Hash.Mode........: 0 (MD5)")
+		print("Hash.Target......: " + hash)
+		print("Time.Started.....: " + current_date)
+		print("Kernel.Feature...: Pure Kernel (password length 0-256 bytes" + char(10))
+		
+		plainText = crypto.decipher(hashFromFile)
+		clear_screen 
+		print("Watchdog: Temperature abort trigger set to 90c")
+		
+		print(char(10) + "Host memory allocated for this attack: " + "<probably enough> MB" + " <MAX RAM> MB free") 
+		
+		print(char(10) + hashFromFile + ":" + plainText + char(10))
+		
+		print("Session..........: hashcat")
+		print("Status...........: Cracked")
+		print("Hash.Mode........: 0 (MD5)")
+		print("Hash.Target......: " + hash)
+		print("Time.Started.....: " + current_date)
+		print("Kernel.Feature...: Pure Kernel (password length 0-256 bytes")
+		print(char(10) + "Started: " + current_date)
+		print("Stopped: " + current_date)
 		end if
 	end if
-	
-		
-	//should pass these test conditions:
-	//32 raw hash as the arg
-	//file in the current path containing the raw hash
-	//no hash, nonexisitent file should quit the function
-	
-	
 
 end function
 
