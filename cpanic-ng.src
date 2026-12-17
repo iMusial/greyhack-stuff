@@ -5,8 +5,16 @@
 //todo: 
 //remove to_string function, str() is a builtin that does exactly that
 //add exploitation
+// - start with a VERY basic exploiter
+// - analyze remote libs, find vulns, plug and play into templates
+//later on I'd like to add a vuln database and a metasploit-like console, though, the shell management part will be a headache
+
 //add shell handling
-//add hash cracking
+// - maybe create a .src with a start_terminal and exploit code....?
+//then build it and launch it from the script?
+
+//add basic exploiter
+//types of exploits
 
 //status symbols:
 // [+] success
@@ -115,6 +123,7 @@ commandHandler = function(cmd, args)
 	if cmd == "clear" then return clear_screen
 	if cmd == "exit" then return exit
 	if cmd == "decipher" or cmd == "hashcat" then return hashcat(args)
+	if cmd == "xdg-open" then return xdgopen(args)
 	
 	//normalize args into one space separated string before being matched to binaries
 	normalizedArgs = null
@@ -132,7 +141,6 @@ commandHandler = function(cmd, args)
 	//search the list for matches then launch the matched binary
 	for binary in binaries
 		if cmd == binary then 
-			print("command found")
 			if normalizedArgs then 
 				return launch(get_shell, "/bin/"+cmd, normalizedArgs)
 			else
@@ -143,6 +151,33 @@ commandHandler = function(cmd, args)
 	
 	
 	
+end function
+
+//xdg-open function
+xdgopen = function(args)
+	//todo: add functionality for pdfs, images, logs, and text files
+	if args.len != 1 then return print("xdg-open usage: xdg-open <.exe file>")
+
+	toBeLaunched = args[0].trim
+
+	//get a list of binaries from /usr/bin
+	exeFiles = home.File("/usr/bin").get_files
+	executables = []
+	//create a list called executables that cointains the names of all commands located in /usr/bin
+	for file in exeFiles
+		if file.is_binary == 1 then executables.push(str(file.name))
+	end for
+	//search the list for matches then launch the matched binary
+	for exe in executables
+		if toBeLaunched == exe then 
+			if toBeLaunched then 
+				return launch(get_shell, "/usr/bin/"+toBeLaunched)
+			else
+				return launch(get_shell, "/usr/bin/"+toBeLaunched)
+			end if
+		end if
+	end for
+
 end function
 
 //nmap function
