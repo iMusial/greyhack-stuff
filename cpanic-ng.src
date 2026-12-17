@@ -74,7 +74,6 @@ init = function()
 	
 	
 	configs = configFile.get_content.split(char(10)) //will make pairs like variable=value
-	configsMap = {}
 	var = null
 	value = null
 	globals.userColor = null
@@ -87,8 +86,6 @@ init = function()
 		varAndValue = config.split("=")
 		var = varAndValue[0].trim
 		value = varAndValue[1].trim
-		print(var)
-		print(value)
 		//dear god
 		if var == "userColor" then globals.userColor = value
 		if var == "hostnameColor" then globals.hostnameColor = value
@@ -108,7 +105,27 @@ commandHandler = function(cmd, args)
 	//print("debug: entered command is " + cmd)
 	//print("debug: args are " + args)
 	
+	//start by matching built in commands before comparing to commands in /bin
 	if cmd == "nmap" then nmap(args)	
+	
+	//normalize args into one space separated string before being matched to binaries
+	normalizedArgs = null
+	for arg in args
+		//not sure why trim doesn't work here
+		normalizedArgs = normalizedArgs + arg.trim + " "
+	end for
+	//get a list of binaries from /bin
+	binFiles = home.File("/bin").get_files
+	binaries = []
+	//create a list called binaries that cointains the names of all commands located in bin
+	for file in binFiles
+		if file.is_binary == 1 then binaries.push(str(file.name))
+	end for
+	
+	//search the list for matches then launch the matched binary
+	for binary in binaries
+		if cmd == binary then launch(get_shell, "/bin/"+cmd, normalizedArgs)
+	end for
 	
 end function
 
