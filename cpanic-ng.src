@@ -2,7 +2,12 @@
 //cpanic-ng is a wrapper for common tools in one portable binary program
 //ideally, it is to be uploaded to a compromised computer and used for pivoting and lateral movement, removing the need to move additional programs like nmap and decipher
 
-//todo: remove to_string function, str() is a builtin that does exactly that
+//todo: 
+//remove to_string function, str() is a builtin that does exactly that
+//add exploitation
+//add shell handling
+//add hash cracking
+
 //status symbols:
 // [+] success
 // [~] progress
@@ -121,10 +126,15 @@ commandHandler = function(cmd, args)
 	for file in binFiles
 		if file.is_binary == 1 then binaries.push(str(file.name))
 	end for
-	
 	//search the list for matches then launch the matched binary
 	for binary in binaries
-		if cmd == binary then launch(get_shell, "/bin/"+cmd, normalizedArgs)
+		if cmd == binary then 
+			if normalizedArgs then 
+				launch(get_shell, "/bin/"+cmd, normalizedArgs)
+			else
+				launch(get_shell, "/bin/"+cmd)
+			end if
+		end if
 	end for
 	
 end function
