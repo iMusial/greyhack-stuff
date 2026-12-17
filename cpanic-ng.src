@@ -136,18 +136,22 @@ commandHandler = function(cmd, args)
 	//get a list of binaries from /bin
 	binFiles = home.File("/bin").get_files
 	binaries = []
+	i = 0
 	//create a list called binaries that cointains the names of all commands located in bin
 	for file in binFiles
 		if file.is_binary == 1 then binaries.push(str(file.name))
 	end for
 	//search the list for matches then launch the matched binary
 	for binary in binaries
+		i  = i+1
 		if cmd == binary then 
 			if normalizedArgs then 
 				return launch(get_shell, "/bin/"+cmd, normalizedArgs)
 			else
 				return launch(get_shell, "/bin/"+cmd)
 			end if
+		else
+			if i == binaries.len then print("command not found: " + cmd)
 		end if
 	end for
 	
@@ -189,29 +193,53 @@ msfconsole = function(args)
 	//search 
 	
 	//todo: function for each nested command like "set" or "show"
+	//list of nested functions, then match cmd to it before giving it to command handler
+	
+	functionsList = ["set","msfshow"]
 	
 	set = function(args)
-		print("nested function")
+		print("nested set")
 		RHOST = null
 		RPORT = null
 	end function
-	//maybe a -v version flag
+
+	//weird name because "show" is reserved by greyscript as an apt client function
+	msfshow = function(args)
+		print("nested msfshow")
+		
+	end function
 	
 	//tips, as a list then shuffled and read the first one
 	while true
 		rawinput = user_input("<u>msf</u> > ", 0,0,1)
 		args = rawinput.split(" ") //still includes the command
 		cmd = args.pull //the first word in the CLI should be stripped (not done yet) and saved as cmd
-		if rawinput == "set" then 
-			set(args)
+		
+		normalizedArgs = null
+		for arg in args
+			normalizedArgs = normalizedArgs + arg.trim + " "
+		end for
+		if cmd == "set" then 
+			set()
 		else
 			print("[*] exec: " + cmd + char(10))
 			commandHandler(cmd, args)
 		end if
 	end while
+		//shoddy attempt at not hardcoding, i'll keep it here to come back to later. need to figure out how to call functions using a string for the function name
+//		for func in functionsList
+//			print(func)
+//			print(cmd)
+//			if cmd == func and args.len != 0 then func(args)
+//			if cmd == func and args.len == 0 then 
+//				func()
+//				print(cmd + " and " + func + " match, args length is 0")
+//			end if
+//		end for
+//			print("[*] exec: " + cmd + char(10))
+//			commandHandler(cmd, args)
+//	end while
 
-	
-	
 end function
 
 //nmap function
