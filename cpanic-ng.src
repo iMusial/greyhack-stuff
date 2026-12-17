@@ -408,7 +408,7 @@ while true
 		wd = current_path
 	end if
 
-	rawinput = user_input("<color=#" + globals.userColor + ">" + active_user + "</color>@<color=#" + globals.hostnameColor + ">" + home.get_name + "</color>:" + wd + permissionSymbol + " ")
+	rawinput = user_input("<color=#" + globals.userColor + ">" + active_user + "</color>@<color=#" + globals.hostnameColor + ">" + home.get_name + "</color>:" + wd + permissionSymbol + " ", 0,0,1)
 	args = rawinput.split(" ") //still includes the command
 	cmd = args.pull //the first word in the CLI should be stripped (not done yet) and saved as cmd
 	commandHandler(cmd, args)
