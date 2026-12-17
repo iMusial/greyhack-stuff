@@ -111,7 +111,10 @@ commandHandler = function(cmd, args)
 	//print("debug: args are " + args)
 	
 	//start by matching built in commands before comparing to commands in /bin
-	if cmd == "nmap" then nmap(args)	
+	if cmd == "nmap" then return nmap(args)	
+	if cmd == "clear" then return clear_screen
+	if cmd == "exit" then return exit
+	if cmd == "decipher" or cmd == "hashcat" then return hashcat(args)
 	
 	//normalize args into one space separated string before being matched to binaries
 	normalizedArgs = null
@@ -129,13 +132,16 @@ commandHandler = function(cmd, args)
 	//search the list for matches then launch the matched binary
 	for binary in binaries
 		if cmd == binary then 
+			print("command found")
 			if normalizedArgs then 
-				launch(get_shell, "/bin/"+cmd, normalizedArgs)
+				return launch(get_shell, "/bin/"+cmd, normalizedArgs)
 			else
-				launch(get_shell, "/bin/"+cmd)
+				return launch(get_shell, "/bin/"+cmd)
 			end if
 		end if
 	end for
+	
+	
 	
 end function
 
@@ -256,6 +262,51 @@ nmap = function(args)
 	end if
 
 end function
+
+//hashcat/decipher function
+hashcat = function(args)
+	//todo: add hash loading from a file, error handling when dependecies are missing
+	if args.len == 0 then return print("decipher usage: decipher <md5 hash|file>")
+	
+    crypto = include_lib(current_path+"crypto.so")
+    if not crypto then crypto = include_lib("/lib/crypto.so")
+	
+	hash = args[0]
+	charLength = hash.len
+	hashFromFile = null
+	//should return a 32 character md5 hash if the file contains one
+	hashFile = home.File(current_path+"/"+args[0].trim)
+	if hashFile != null then hashFromFile = hashFile.get_content
+
+	//if the arg is not 32 characters, and file object isn't returned, quit
+	if charLength != 32 and hashFromFile == null then
+		return print("decipher usage: decipher <md5 hash|file>")
+	end if
+	
+	//if the arg *IS* 32 characters, and file object isn't returned, treat it as a raw hash and crack it
+	if charLength == 32 and hashFromFile == null then
+		plainText = crypto.decipher(hash)
+		print(plainText)
+	end if
+	
+	//if the arg is not 32 characters and a file object is returned get the contents, check the length, then crack it
+	if charLength != 32 and hashFromFile != null then
+		if hashFromFile.len == 32 then
+			plainText = crypto.decipher(hashFromFile)
+			print(plainText)
+		end if
+	end if
+	
+		
+	//should pass these test conditions:
+	//32 raw hash as the arg
+	//file in the current path containing the raw hash
+	//no hash, nonexisitent file should quit the function
+	
+	
+
+end function
+
 //loading config
 home = get_shell.host_computer
 init()
@@ -282,7 +333,6 @@ while true
 	rawinput = user_input("<color=#" + globals.userColor + ">" + active_user + "</color>@<color=#" + globals.hostnameColor + ">" + home.get_name + "</color>:" + wd + permissionSymbol + " ")
 	args = rawinput.split(" ") //still includes the command
 	cmd = args.pull //the first word in the CLI should be stripped (not done yet) and saved as cmd
-	if cmd == "clear" then clear_screen
 	commandHandler(cmd, args)
 	
 end while
