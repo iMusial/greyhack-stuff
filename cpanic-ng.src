@@ -1,10 +1,14 @@
 //requirements: port scanning, exploitation, shell handling, and hash cracking
-//cpanic-ng is a wrapper for common tools, compiling common tools in one portable binary program
+//cpanic-ng is a wrapper for common tools in one portable binary program
 //ideally, it is to be uploaded to a compromised computer and used for pivoting and lateral movement, removing the need to move additional programs like nmap and decipher
 
 //todo: remove to_string function, str() is a builtin that does exactly that
-
-home = get_shell.host_computer
+//status symbols:
+// [+] success
+// [~] progress
+// [*] info
+// [-] warn
+// [!] critical/error
 
 //define functions
 
@@ -27,15 +31,44 @@ return var +""
 end function
 //loading config file and libs, if no config file then create one
 init = function()
+	
+	//check for dependencies
+    crypto = include_lib(current_path+"crypto.so")
+    if not crypto then crypto = include_lib("/lib/crypto.so")
+    if not crypto then print("[!] dependency crypto.so not found, decipher unavailable")
 
-        crypto = include_lib(current_path+"crypto.so")
-        if not crypto then crypto = include_lib("/lib/crypto.so")
-        if not crypto then print("[!] dependency crypto.so not found")
-
-        meta = include_lib(current_path+"metaxploit.so")
-        if not meta then meta = include_lib("/lib/metaxploit.so")
-        if not meta then print("[!] dependency metaxploit.so not found in current directory or /lib")
-
+    meta = include_lib(current_path+"metaxploit.so")
+    if not meta then meta = include_lib("/lib/metaxploit.so")
+    if not meta then print("[!] dependency metaxploit.so not found, explotation unavailable")
+	
+	//check for config file
+	configFile = home.File(home_dir + "/Config/cpanic-ng.conf")
+	//fail
+	if configFile == null then 
+		print("[-] config file not found")
+		print("[~] creating config file at " + home_dir + "/Config/")
+		//if the Config *folder* doesn't exist, create one
+		if is_folder(home.File(home_dir+"/Config")) == 0 then
+			print("[-] Config folder not found in " + home_dir+"/Config")
+			print("[~] creating Config folder at " + home_dir + "/")
+			home.create_folder(home_dir+"/Config")
+		end if
+		
+		//if the Config *folder* *does* exist, create the config *file* with default values
+		if is_folder(home.File(home_dir+"/Config")) == 1 then //double checking config folder existence
+			//if touch fails, print the error
+			if home.touch(home_dir+"/Config", "cpanic-ng.conf") != 1 then
+				//touch returned an error string, so i'm just printing that along with the error/critical symbol
+				print("[!] " + home.touch(home_dir+"/Config", "cpanic-ng.conf"))
+			else 
+				//touch is successful, now to set the content of the file with defaults
+				configFile = home.File(home_dir + "/Config/cpanic-ng.conf")
+				configFile.set_content("userColor=7D05FF" + char(10) + "hostnameColor=0509FF" + char(10) + "errorColor=FB05FF")
+				print("[+] created config file")
+			end if
+		end if			
+	end if
+		
 end function
 
 //help function (empty)
@@ -171,6 +204,7 @@ nmap = function(args)
 
 end function
 //loading config
+home = get_shell.host_computer
 init()
 
 //the CLI
@@ -195,6 +229,7 @@ while true
 	rawinput = user_input(active_user + "@" + home.get_name + ":" + wd + permissionSymbol + " ")
 	args = rawinput.split(" ") //still includes the command
 	cmd = args.pull //the first word in the CLI should be stripped (not done yet) and saved as cmd
+	if cmd == "clear" then clear_screen
 	commandHandler(cmd, args)
 	
 end while
