@@ -186,26 +186,41 @@ xdgopen = function(args)
 
 end function
 
+//initialize global vars needed for msfconsole
+RPORT = null
+RHOST = null
+
 //metasploit function
 msfconsole = function(args)
 	//crude crude metasploit clone, has an aux and exploit for each service and object
 	//expected flow:
 	//search 
+	//use
+	//info/options
+	//set
+	//check
+	//exploit/run
 	
 	//todo: function for each nested command like "set" or "show"
 	//list of nested functions, then match cmd to it before giving it to command handler
 	
-	functionsList = ["set","msfshow"]
-	
 	set = function(args)
+		if args.len == 0 or args.len < 2 then return print("set: invalid syntax")
+		
+		normalizedArgs = null
+		for arg in args
+			normalizedArgs = normalizedArgs + arg.trim + " "
+		end for
+	
 		print("nested set")
-		RHOST = null
-		RPORT = null
+		var = args[0]
+		value = args[1]
 	end function
 
 	//weird name because "show" is reserved by greyscript as an apt client function
 	msfshow = function(args)
-		print("nested msfshow")
+		print("RHOST = " + str(globals.RHOST))
+		print("RPORT = " + str(globals.RPORT))
 		
 	end function
 	
@@ -215,17 +230,15 @@ msfconsole = function(args)
 		args = rawinput.split(" ") //still includes the command
 		cmd = args.pull //the first word in the CLI should be stripped (not done yet) and saved as cmd
 		
-		normalizedArgs = null
-		for arg in args
-			normalizedArgs = normalizedArgs + arg.trim + " "
-		end for
-		if cmd == "set" then 
-			set()
-		else
+		if cmd == "set" then set(args)
+		if cmd == "show" then msfshow(args)
+		if cmd != "show" and cmd != "set" then return
+		if cmd == "exit" then return
 			print("[*] exec: " + cmd + char(10))
 			commandHandler(cmd, args)
-		end if
 	end while
+
+	
 		//shoddy attempt at not hardcoding, i'll keep it here to come back to later. need to figure out how to call functions using a string for the function name
 //		for func in functionsList
 //			print(func)
